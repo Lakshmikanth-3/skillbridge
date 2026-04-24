@@ -7,6 +7,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import google.generativeai as genai
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # Setup logging to see what's happening
 logging.basicConfig(level=logging.INFO)
@@ -34,14 +38,14 @@ async def analyze_skills(req: AnalysisRequest):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         logger.error("GEMINI_API_KEY is missing")
-        raise HTTPException(status_code=500, detail="Gemini API key not configured on server.")
+        raise HTTPException(status_code=500, detail="Gemini API key not configured on server. Please add GEMINI_API_KEY to your .env file.")
 
     try:
         genai.configure(api_key=api_key)
         
-        # Using Gemini 2.5 Flash as indicated by the key's available models
+        # Using Gemini 1.5 Flash
         model = genai.GenerativeModel(
-            model_name='models/gemini-2.5-flash',
+            model_name='gemini-1.5-flash',
             generation_config={"response_mime_type": "application/json"}
         )
 
